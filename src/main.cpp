@@ -29,11 +29,15 @@
 // Local includes
 #include "audio/audioManager.hpp"
 #include "audio/channelStrip.hpp"
+#include "interaction/vive.hpp"
 
 class SpatializationDemo : public al::DistributedApp {
 private:
   // Audio engine, handles spatialization and distribution over network
   AudioManager<ChannelStrip> mAudioManager;
+
+  // Vive interaction
+  ViveInterface viveInterface;
 
   gam::SamplePlayer<float, gam::ipl::Cubic, gam::phsInc::Loop> player[10];
   std::vector<std::string> names;
@@ -102,6 +106,9 @@ public:
     // prepare audio engine
     mAudioManager.prepare(audioIO());
 
+    // Initialize Vive interface
+    viveInterface.init(parameterServer());
+
     // prepare reference sphere
     al::addSphere(mSphereReference, 15);
     mSphereReference.primitive(al::Mesh::LINES);
@@ -137,6 +144,9 @@ public:
 
   void onAnimate(double dt) override {
     mAudioManager.update();
+    auto& agents = *mAudioManager.agents();
+    std::vector<al::PositionedVoice*> posAgents(agents.begin(), agents.end());
+    viveInterface.updateTracking(posAgents, nav());
   }
 
   void onDraw(al::Graphics& g) override {
