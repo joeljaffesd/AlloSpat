@@ -11,22 +11,24 @@ void rayEvent(al::Rayd ray, al::Vec3f vel, std::string event, std::vector<al::Po
     
   float t = ray.intersectAllosphere(); // get t on surface of allosphere screen
   al::Vec3d p = nav.quat().rotate( ray(t) ); // rotate point on allosphere to match current nav orientation (check this)
-  al::Rayd rayS( nav.pos() , nav.pos() + p ); // ray from sphere center (camera location) to intersected location
+  al::Rayd rayS( al::Vec3d(0,0,0), p ); // ray from sphere center to intersected location
   
   for(auto* agent : agents){
     SpatialAgent* spatialAgent = dynamic_cast<SpatialAgent*>(agent);
     if(!spatialAgent) continue;
     
     float t_val = rayS.intersectSphere(spatialAgent->pose().pos(), .5f);  // Use agent's position, radius 0.5
-    if( t_val < 0 ){
+    if ( t_val < 0 ) {
       // spatialAgent->mPickableMesh.selected = false;
       continue;
     }
 
     p = ray(t_val);
     spatialAgent->mPickableMesh.selected = true;
+    std::cout << "Intersected agent: " << spatialAgent->name() << std::endl;
 
     if (event == "drag"){
+      std::cout << "Dragging agent: " << spatialAgent->name() << std::endl;
       // Move the agent's position based on velocity
       // al::Vec3f newPos = spatialAgent->pose().pos() + vel * 0.01f;  // Scale velocity
       al::Vec3f newPos = spatialAgent->pose().pos() - vel;  // Don't scale velocity

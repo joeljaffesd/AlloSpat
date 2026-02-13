@@ -144,9 +144,11 @@ public:
 
   void onAnimate(double dt) override {
     mAudioManager.update();
-    auto& agents = *mAudioManager.agents();
-    std::vector<al::PositionedVoice*> posAgents(agents.begin(), agents.end());
-    viveInterface.updateTracking(posAgents, nav());
+    if (isPrimary()) {
+      auto& agents = *mAudioManager.agents();
+      std::vector<al::PositionedVoice*> posAgents(agents.begin(), agents.end());
+      viveInterface.updateTracking(posAgents, nav());
+    }
   }
 
   void onDraw(al::Graphics& g) override {
