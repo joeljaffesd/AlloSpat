@@ -158,6 +158,7 @@ public:
 
     mAudioManager.draw(g);
     mAudioManager.drawGUI(g);
+    viveInterface.drawPointingMarkers(g, nav());
 
     g.color(1.0);
     g.draw(mSphereReference);

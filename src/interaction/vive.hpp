@@ -1,7 +1,10 @@
 #ifndef VIVE_HPP
 #define VIVE_HPP
 
+#include <cmath>
 #include <functional>
+#include "al/graphics/al_Graphics.hpp"
+#include "al/graphics/al_Shapes.hpp"
 #include "al/ui/al_Parameter.hpp"
 #include "al/ui/al_ParameterServer.hpp"
 #include "../audio/spatialAgent.hpp"  // Include SpatialAgent
@@ -61,11 +64,47 @@ private:
   al::ParameterBool rightGrab{"rightGrab", "controller"};
   al::ParameterBool rightTear{"rightTear", "controller"};
 
+  al::Mesh markerMesh;
+
+  bool rayIntersectionPoint(const al::Pose& controllerPose, const al::Nav& nav, al::Vec3d& point) const {
+    al::Rayd ray(controllerPose.pos(), -controllerPose.quat().toVectorZ());
+    const double t = ray.intersectAllosphere();
+    if (!std::isfinite(t) || t <= 0.0) {
+      return false;
+    }
+    point = nav.quat().rotate(ray(t));
+    return true;
+  }
+
 public:
+  ViveInterface() {
+    al::addSphere(markerMesh, 0.2f, 8, 8);
+    markerMesh.primitive(al::Mesh::LINE_STRIP);
+  }
   
   void init(al::ParameterServer& server) {
     server << leftPose << leftVel << leftGrab << leftTear
            << rightPose << rightVel << rightGrab << rightTear;
+  }
+
+  void drawPointingMarkers(al::Graphics& g, const al::Nav& nav) {
+    al::Vec3d point;
+
+    if (rayIntersectionPoint(leftPose.get(), nav, point)) {
+      g.pushMatrix();
+      g.translate(point);
+      g.color(1.0f, 0.2f, 0.2f);
+      g.draw(markerMesh);
+      g.popMatrix();
+    }
+
+    if (rayIntersectionPoint(rightPose.get(), nav, point)) {
+      g.pushMatrix();
+      g.translate(point);
+      g.color(0.2f, 0.8f, 1.0f);
+      g.draw(markerMesh);
+      g.popMatrix();
+    }
   }
 
   void updateTracking(std::vector<al::PositionedVoice*>& agents, al::Nav& nav) {
