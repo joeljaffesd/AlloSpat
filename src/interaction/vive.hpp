@@ -2,6 +2,7 @@
 #define VIVE_HPP
 
 #include <cmath>
+#include <cstddef>
 #include <functional>
 #include "al/graphics/al_Graphics.hpp"
 #include "al/graphics/al_Shapes.hpp"
@@ -54,6 +55,17 @@ void rayEvent(al::Rayd ray, al::Vec3f vel, std::string event, std::vector<al::Po
 
 class ViveInterface {
 private:
+  static constexpr size_t kNumControllers = 2;
+
+public:
+  struct MarkerState {
+    float x[kNumControllers]{};
+    float y[kNumControllers]{};
+    float z[kNumControllers]{};
+    bool visible[kNumControllers]{};
+  };
+
+private:
   al::ParameterPose leftPose{"leftPose", "controller"};
   al::ParameterVec3 leftVel{"leftVel", "controller"};
   al::ParameterBool leftGrab{"leftGrab", "controller"};
@@ -65,6 +77,7 @@ private:
   al::ParameterBool rightTear{"rightTear", "controller"};
 
   al::Mesh markerMesh;
+  MarkerState mMarkerState;
 
   bool rayIntersectionPoint(const al::Pose& controllerPose, const al::Nav& nav, al::Vec3d& point) const {
     al::Rayd ray(controllerPose.pos(), -controllerPose.quat().toVectorZ());
@@ -76,6 +89,19 @@ private:
     return true;
   }
 
+  void updateMarkerForController(size_t controllerIndex,
+                                 const al::Pose& controllerPose,
+                                 const al::Nav& nav) {
+    al::Vec3d point;
+    const bool visible = rayIntersectionPoint(controllerPose, nav, point);
+    mMarkerState.visible[controllerIndex] = visible;
+    if (visible) {
+      mMarkerState.x[controllerIndex] = point.x;
+      mMarkerState.y[controllerIndex] = point.y;
+      mMarkerState.z[controllerIndex] = point.z;
+    }
+  }
+
 public:
   ViveInterface() {
     al::addSphere(markerMesh, 0.2f, 8, 8);
@@ -85,6 +111,10 @@ public:
   void init(al::ParameterServer& server) {
     server << leftPose << leftVel << leftGrab << leftTear
            << rightPose << rightVel << rightGrab << rightTear;
+  }
+
+  const MarkerState& markerState() const {
+    return mMarkerState;
   }
 
   void drawPointingMarkers(al::Graphics& g, const al::Nav& nav) {
@@ -114,6 +144,7 @@ public:
     }
 
     auto p = leftPose.get();
+    updateMarkerForController(0, p, nav);
     auto ray = al::Rayd(p.pos(), -p.quat().toVectorZ());
     if (leftTear) {
       rayEvent(ray, leftVel.get(), "cut", agents, nav);
@@ -126,6 +157,7 @@ public:
     }
     
     p = rightPose.get();
+    updateMarkerForController(1, p, nav);
     ray = al::Rayd(p.pos(), -p.quat().toVectorZ());
     
     if (rightTear) {
