@@ -1,28 +1,34 @@
 #ifndef VIVE_HPP
 #define VIVE_HPP
 
-#include <cmath>
-#include <cstddef>
-#include <functional>
+#include "../audio/spatialAgent.hpp" // Include SpatialAgent
 #include "al/graphics/al_Graphics.hpp"
 #include "al/graphics/al_Shapes.hpp"
 #include "al/ui/al_Parameter.hpp"
 #include "al/ui/al_ParameterServer.hpp"
-#include "../audio/spatialAgent.hpp"  // Include SpatialAgent
+#include <cmath>
+#include <cstddef>
+#include <functional>
 
-void rayEvent(al::Rayd ray, al::Vec3f vel, std::string event, std::vector<al::PositionedVoice*>& agents, al::Nav& nav){
+void rayEvent(al::Rayd ray, al::Vec3f vel, std::string event,
+              std::vector<al::PositionedVoice *> &agents, al::Nav &nav) {
   // std::cout << "Ray event: " << event << std::endl;
-    
+
   float t = ray.intersectAllosphere(); // get t on surface of allosphere screen
-  al::Vec3d p = nav.quat().rotate( ray(t) ); // rotate point on allosphere to match current nav orientation (check this)
-  al::Rayd rayS( al::Vec3d(0,0,0), p ); // ray from sphere center to intersected location
-  
-  for(auto* agent : agents){
-    SpatialAgent* spatialAgent = dynamic_cast<SpatialAgent*>(agent);
-    if(!spatialAgent) continue;
-    
-    float t_val = rayS.intersectSphere(spatialAgent->pose().pos(), .5f);  // Use agent's position, radius 0.5
-    if ( t_val < 0 ) {
+  al::Vec3d p =
+      nav.quat().rotate(ray(t)); // rotate point on allosphere to match current
+                                 // nav orientation (check this)
+  al::Rayd rayS(al::Vec3d(0, 0, 0),
+                p); // ray from sphere center to intersected location
+
+  for (auto *agent : agents) {
+    SpatialAgent *spatialAgent = dynamic_cast<SpatialAgent *>(agent);
+    if (!spatialAgent)
+      continue;
+
+    float t_val = rayS.intersectSphere(spatialAgent->pose().pos(),
+                                       .5f); // Use agent's position, radius 0.5
+    if (t_val < 0) {
       // spatialAgent->mPickableMesh.selected = false;
       continue;
     }
@@ -31,23 +37,25 @@ void rayEvent(al::Rayd ray, al::Vec3f vel, std::string event, std::vector<al::Po
     spatialAgent->mPickableMesh.selected = true;
     std::cout << "Intersected agent: " << spatialAgent->name() << std::endl;
 
-    if (event == "drag"){
+    if (event == "drag") {
       std::cout << "Dragging agent: " << spatialAgent->name() << std::endl;
       // Move the agent's position based on velocity
-      // al::Vec3f newPos = spatialAgent->pose().pos() + vel * 0.01f;  // Scale velocity
-      al::Vec3f newPos = spatialAgent->pose().pos() - vel;  // Don't scale velocity
+      // al::Vec3f newPos = spatialAgent->pose().pos() + vel * 0.01f;  // Scale
+      // velocity
+      al::Vec3f newPos =
+          spatialAgent->pose().pos() + vel; // Don't scale velocity
       spatialAgent->setPose(al::Pose(newPos));
       // std::cout << "Dragging agent to: " << newPos << std::endl;
       spatialAgent->mPickableMesh.pose = al::Pose(newPos);
       // Update spherical coordinates
       float az, el, dist;
-      cartesianToSpherical(newPos, az, el, dist);
-      spatialAgent->mAzimuth.set(az);
-      spatialAgent->mElevation.set(el);
-      spatialAgent->mDistance.set(dist);
+      // cartesianToSpherical(newPos, az, el, dist);
+      // spatialAgent->mAzimuth.set(az);
+      // spatialAgent->mElevation.set(el);
+      // spatialAgent->mDistance.set(dist);
     }
 
-    if(event == "cut"){
+    if (event == "cut") {
       std::cout << "Cut event not implemented for agents yet." << std::endl;
     }
   }
@@ -79,7 +87,8 @@ private:
   al::Mesh markerMesh;
   MarkerState mMarkerState;
 
-  bool rayIntersectionPoint(const al::Pose& controllerPose, const al::Nav& nav, al::Vec3d& point) const {
+  bool rayIntersectionPoint(const al::Pose &controllerPose, const al::Nav &nav,
+                            al::Vec3d &point) const {
     al::Rayd ray(controllerPose.pos(), -controllerPose.quat().toVectorZ());
     const double t = ray.intersectAllosphere();
     if (!std::isfinite(t) || t <= 0.0) {
@@ -90,8 +99,8 @@ private:
   }
 
   void updateMarkerForController(size_t controllerIndex,
-                                 const al::Pose& controllerPose,
-                                 const al::Nav& nav) {
+                                 const al::Pose &controllerPose,
+                                 const al::Nav &nav) {
     al::Vec3d point;
     const bool visible = rayIntersectionPoint(controllerPose, nav, point);
     mMarkerState.visible[controllerIndex] = visible;
@@ -107,17 +116,15 @@ public:
     al::addSphere(markerMesh, 0.2f, 8, 8);
     markerMesh.primitive(al::Mesh::LINE_STRIP);
   }
-  
-  void init(al::ParameterServer& server) {
-    server << leftPose << leftVel << leftGrab << leftTear
-           << rightPose << rightVel << rightGrab << rightTear;
+
+  void init(al::ParameterServer &server) {
+    server << leftPose << leftVel << leftGrab << leftTear << rightPose
+           << rightVel << rightGrab << rightTear;
   }
 
-  const MarkerState& markerState() const {
-    return mMarkerState;
-  }
+  const MarkerState &markerState() const { return mMarkerState; }
 
-  void drawPointingMarkers(al::Graphics& g, const al::Nav& nav) {
+  void drawPointingMarkers(al::Graphics &g, const al::Nav &nav) {
     al::Vec3d point;
 
     if (rayIntersectionPoint(leftPose.get(), nav, point)) {
@@ -137,10 +144,12 @@ public:
     }
   }
 
-  void updateTracking(std::vector<al::PositionedVoice*>& agents, al::Nav& nav) {
-    for(auto* agent : agents){
-      SpatialAgent* spatialAgent = dynamic_cast<SpatialAgent*>(agent);
-      if(spatialAgent) spatialAgent->mPickableMesh.selected = false;
+  void updateTracking(std::vector<al::PositionedVoice *> &agents,
+                      al::Nav &nav) {
+    for (auto *agent : agents) {
+      SpatialAgent *spatialAgent = dynamic_cast<SpatialAgent *>(agent);
+      if (spatialAgent)
+        spatialAgent->mPickableMesh.selected = false;
     }
 
     auto p = leftPose.get();
@@ -148,30 +157,24 @@ public:
     auto ray = al::Rayd(p.pos(), -p.quat().toVectorZ());
     if (leftTear) {
       rayEvent(ray, leftVel.get(), "cut", agents, nav);
-    }
-    else if (leftGrab) {
-      rayEvent(ray, leftVel.get()*0.13, "drag", agents, nav);
-    }
-    else {
+    } else if (leftGrab) {
+      rayEvent(ray, leftVel.get() * 0.13, "drag", agents, nav);
+    } else {
       rayEvent(ray, leftVel.get(), "point", agents, nav);
     }
-    
+
     p = rightPose.get();
     updateMarkerForController(1, p, nav);
     ray = al::Rayd(p.pos(), -p.quat().toVectorZ());
-    
+
     if (rightTear) {
       rayEvent(ray, rightVel.get(), "cut", agents, nav);
-    }
-    else if (rightGrab) {
-      rayEvent(ray, rightVel.get()*0.13, "drag", agents, nav);
-    }
-    else {
+    } else if (rightGrab) {
+      rayEvent(ray, rightVel.get() * 0.13, "drag", agents, nav);
+    } else {
       rayEvent(ray, rightVel.get(), "point", agents, nav);
     }
   }
-
 };
-
 
 #endif // VIVE_HPP

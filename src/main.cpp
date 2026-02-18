@@ -1,28 +1,28 @@
 // Single macro to switch between desktop and Allosphere configurations
-#define DESKTOP
+// #define DESKTOP
 
 #ifdef DESKTOP
-  // Desktop configuration
-  #define SAMPLE_RATE 48000
-  #define AUDIO_CONFIG SAMPLE_RATE, 128, 2, 10
-  #define SPATIALIZER_TYPE al::AmbisonicsSpatializer
-  #define SPEAKER_LAYOUT al::StereoSpeakerLayout()
+// Desktop configuration
+#define SAMPLE_RATE 48000
+#define AUDIO_CONFIG SAMPLE_RATE, 128, 2, 10
+#define SPATIALIZER_TYPE al::AmbisonicsSpatializer
+#define SPEAKER_LAYOUT al::StereoSpeakerLayout()
 #else
-  // Allosphere configuration
-  #define SAMPLE_RATE 44100
-  #define AUDIO_CONFIG SAMPLE_RATE, 256, 60, 10
-  #define SPATIALIZER_TYPE al::Dbap
-  #define SPEAKER_LAYOUT al::AlloSphereSpeakerLayoutCompensated()
+// Allosphere configuration
+#define SAMPLE_RATE 44100
+#define AUDIO_CONFIG SAMPLE_RATE, 256, 60, 10
+#define SPATIALIZER_TYPE al::Dbap
+#define SPEAKER_LAYOUT al::AlloSphereSpeakerLayoutCompensated()
 #endif
 
 // AlloLib includes
 #include "al/app/al_DistributedApp.hpp"
 #include "al/graphics/al_Font.hpp"
 #include "al/graphics/al_Shapes.hpp"
-#include "al/sound/al_Speaker.hpp"
-#include "al/sound/al_Spatializer.hpp"
 #include "al/sound/al_Ambisonics.hpp"
 #include "al/sound/al_Dbap.hpp"
+#include "al/sound/al_Spatializer.hpp"
+#include "al/sound/al_Speaker.hpp"
 #include "al/sphere/al_AlloSphereSpeakerLayout.hpp"
 #include "al_ext/statedistribution/al_CuttleboneDomain.hpp"
 #include "al_ext/statedistribution/al_CuttleboneStateSimulationDomain.hpp"
@@ -57,7 +57,7 @@ struct SharedState {
   float markerZ[kNumControllers]{};
   uint8_t markerVisible[kNumControllers]{};
 };
-}
+} // namespace
 
 class SpatializationDemo : public al::DistributedAppWithState<SharedState> {
 private:
@@ -86,7 +86,9 @@ private:
 public:
   void onInit() override {
 
-    auto cuttleboneDomain = al::CuttleboneStateSimulationDomain<SharedState>::enableCuttlebone(this);
+    auto cuttleboneDomain =
+        al::CuttleboneStateSimulationDomain<SharedState>::enableCuttlebone(
+            this);
     if (!cuttleboneDomain) {
       std::cerr << "ERROR: Could not start Cuttlebone. Quitting." << std::endl;
       this->quit();
@@ -167,12 +169,16 @@ public:
     }
 
     std::cout << "3D Sound Spatialization Demo:" << std::endl;
-    std::cout << "  1. Click on a sound source to show its control panel" << std::endl;
-    std::cout << "  2. Click and drag objects to move them in space" << std::endl;
-    std::cout << "  3. Camera can be moved with arrow keys (view only, doesn't affect audio)" << std::endl;
+    std::cout << "  1. Click on a sound source to show its control panel"
+              << std::endl;
+    std::cout << "  2. Click and drag objects to move them in space"
+              << std::endl;
+    std::cout << "  3. Camera can be moved with arrow keys (view only, doesn't "
+                 "affect audio)"
+              << std::endl;
   }
 
-  void onSound(al::AudioIOData& io) override {
+  void onSound(al::AudioIOData &io) override {
     if (!isPrimary()) {
       io.zeroOut();
       return;
@@ -193,8 +199,9 @@ public:
   void onAnimate(double dt) override {
     if (isPrimary()) {
       mAudioManager.update(dt);
-      auto& agents = *mAudioManager.agents();
-      std::vector<al::PositionedVoice*> posAgents(agents.begin(), agents.end());
+      auto &agents = *mAudioManager.agents();
+      std::vector<al::PositionedVoice *> posAgents(agents.begin(),
+                                                   agents.end());
       viveInterface.updateTracking(posAgents, nav());
       writeSharedState();
     } else {
@@ -202,7 +209,7 @@ public:
     }
   }
 
-  void onDraw(al::Graphics& g) override {
+  void onDraw(al::Graphics &g) override {
     g.lens().eyeSep(0.0); // disable stereo rendering
     g.clear(0.0);
     al::gl::depthTesting(true);
@@ -227,13 +234,13 @@ private:
     mSecondarySourceColors.resize(kNumSources, al::HSV(0.0f, 1.0f, 1.0f));
     mSecondarySourceSelected.resize(kNumSources, false);
 
-    for (auto& mesh : mSecondarySourceMeshes) {
+    for (auto &mesh : mSecondarySourceMeshes) {
       al::addSphere(mesh, 0.3f, 12, 12);
       mesh.primitive(al::Mesh::LINE_STRIP);
     }
 
     mSecondaryMarkerMeshes.resize(kNumControllers);
-    for (auto& mesh : mSecondaryMarkerMeshes) {
+    for (auto &mesh : mSecondaryMarkerMeshes) {
       al::addSphere(mesh, 0.2f, 8, 8);
       mesh.primitive(al::Mesh::LINE_STRIP);
     }
@@ -242,8 +249,8 @@ private:
   }
 
   void writeSharedState() {
-    auto& shared = state();
-    auto* agents = mAudioManager.agents();
+    auto &shared = state();
+    auto *agents = mAudioManager.agents();
 
     for (size_t i = 0; i < kNumSources; ++i) {
       if (i < agents->size()) {
@@ -254,7 +261,8 @@ private:
         shared.sourceH[i] = agents->at(i)->color.h;
         shared.sourceS[i] = agents->at(i)->color.s;
         shared.sourceV[i] = agents->at(i)->color.v;
-        shared.sourceSelected[i] = agents->at(i)->mPickableMesh.selected ? 1 : 0;
+        shared.sourceSelected[i] =
+            agents->at(i)->mPickableMesh.selected ? 1 : 0;
       } else {
         shared.sourceX[i] = 0.0f;
         shared.sourceY[i] = 0.0f;
@@ -266,7 +274,7 @@ private:
       }
     }
 
-    const auto& markerState = viveInterface.markerState();
+    const auto &markerState = viveInterface.markerState();
     for (size_t i = 0; i < kNumControllers; ++i) {
       shared.markerX[i] = markerState.x[i];
       shared.markerY[i] = markerState.y[i];
@@ -276,11 +284,11 @@ private:
   }
 
   void readSharedState() {
-    auto& shared = state();
+    auto &shared = state();
     for (size_t i = 0; i < kNumSources; ++i) {
       mSecondarySourcePositions[i] =
           al::Vec3f(shared.sourceX[i], shared.sourceY[i], shared.sourceZ[i]);
-        mSecondarySourceColors[i] =
+      mSecondarySourceColors[i] =
           al::HSV(shared.sourceH[i], shared.sourceS[i], shared.sourceV[i]);
       mSecondarySourceSelected[i] = shared.sourceSelected[i] != 0;
     }
@@ -292,7 +300,7 @@ private:
     }
   }
 
-  void drawSecondaryVisuals(al::Graphics& g) {
+  void drawSecondaryVisuals(al::Graphics &g) {
     for (size_t i = 0; i < mSecondarySourceMeshes.size(); ++i) {
       g.pushMatrix();
       g.translate(mSecondarySourcePositions[i]);
@@ -305,15 +313,15 @@ private:
       g.popMatrix();
 
       mSecondaryFont.write(names[i].c_str());
-      mSecondaryFont.renderAt(
-          g, mSecondarySourcePositions[i] + al::Vec3d(0.0, 0.35, 0.0));
+      mSecondaryFont.renderAt(g, mSecondarySourcePositions[i] +
+                                     al::Vec3d(0.0, 0.35, 0.0));
       g.blending(false);
     }
   }
 
-  void drawMarkersFromState(al::Graphics& g) {
+  void drawMarkersFromState(al::Graphics &g) {
     if (isPrimary()) {
-      auto& shared = state();
+      auto &shared = state();
       for (size_t i = 0; i < kNumControllers; ++i) {
         mSecondaryMarkerPositions[i] =
             al::Vec3f(shared.markerX[i], shared.markerY[i], shared.markerZ[i]);
@@ -338,7 +346,7 @@ private:
   }
 
   // Mouse event handling
-  bool onMouseMove(const al::Mouse& m) override {
+  bool onMouseMove(const al::Mouse &m) override {
     if (!isPrimary()) {
       return false;
     }
@@ -346,7 +354,7 @@ private:
     return true;
   }
 
-  bool onMouseDown(const al::Mouse& m) override {
+  bool onMouseDown(const al::Mouse &m) override {
     if (!isPrimary()) {
       return false;
     }
@@ -354,7 +362,7 @@ private:
     return true;
   }
 
-  bool onMouseDrag(const al::Mouse& m) override {
+  bool onMouseDrag(const al::Mouse &m) override {
     if (!isPrimary()) {
       return false;
     }
@@ -362,14 +370,13 @@ private:
     return true;
   }
 
-  bool onMouseUp(const al::Mouse& m) override {
+  bool onMouseUp(const al::Mouse &m) override {
     if (!isPrimary()) {
       return false;
     }
     mAudioManager.onMouseUp(graphics(), m, width(), height());
     return true;
   }
-
 };
 
 int main() {
