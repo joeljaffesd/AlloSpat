@@ -40,7 +40,7 @@
 #include "interaction/vive.hpp"
 
 namespace {
-constexpr size_t kNumSources = 10;
+constexpr size_t kNumSources = 4;
 constexpr size_t kNumControllers = 2;
 
 struct SharedState {
@@ -100,27 +100,35 @@ public:
     }
 
     // Load audio files from audio/ directory
-    player[0].load("../audio/Vocals1.wav");
-    player[1].load("../audio/Guitar1.wav");
-    player[2].load("../audio/Bass1.wav");
-    player[3].load("../audio/Drums1.wav");
-    player[4].load("../audio/Vocals2.wav");
-    player[5].load("../audio/Guitar2.wav");
-    player[6].load("../audio/Bass2.wav");
-    player[7].load("../audio/Drums2.wav");
-    player[8].load("../audio/Guitar3.wav");
-    player[9].load("../audio/Guitar4.wav");
-
-    names.push_back("Vocals1");
-    names.push_back("Guitar1");
-    names.push_back("Bass1");
-    names.push_back("Drums1");
-    names.push_back("Vocals2");
-    names.push_back("Guitar2");
-    names.push_back("Bass2");
-    names.push_back("Drums2");
-    names.push_back("Guitar3");
-    names.push_back("Guitar4");
+    player[0].load("../audio/string1.wav");
+    player[1].load("../audio/string2.wav");
+    player[2].load("../audio/string3.wav");
+    player[3].load("../audio/string4.wav");
+    // player[0].load("../audio/Vocals1.wav");
+    // player[1].load("../audio/Guitar1.wav");
+    // player[2].load("../audio/Bass1.wav");
+    // player[3].load("../audio/Drums1.wav");
+    // player[4].load("../audio/Vocals2.wav");
+    // player[5].load("../audio/Guitar2.wav");
+    // player[6].load("../audio/Bass2.wav");
+    // player[7].load("../audio/Drums2.wav");
+    // player[8].load("../audio/Guitar3.wav");
+    // player[9].load("../audio/Guitar4.wav");
+    //
+    names.push_back("strings1");
+    names.push_back("strings2");
+    names.push_back("strings3");
+    names.push_back("strings4");
+    // names.push_back("Vocals1");
+    // names.push_back("Guitar1");
+    // names.push_back("Bass1");
+    // names.push_back("Drums1");
+    // names.push_back("Vocals2");
+    // names.push_back("Guitar2");
+    // names.push_back("Bass2");
+    // names.push_back("Drums2");
+    // names.push_back("Guitar3");
+    // names.push_back("Guitar4");
 
     setupSecondaryVisuals();
 
@@ -138,16 +146,16 @@ public:
         mAudioManager.agents()->at(i)->mInputChannel = i;
       }
 
-      mAudioManager.agents()->at(0)->set(0.0, 90.0, 7.5, 1.0);   // Vocals1
-      mAudioManager.agents()->at(1)->set(0.0, 90.0, 5.0, 1.0);   // Guitar1
-      mAudioManager.agents()->at(2)->set(0.0, -90.0, 5.0, 1.0);  // Bass1
-      mAudioManager.agents()->at(3)->set(0.0, -90.0, 1.0, 1.0);  // Drums1
-      mAudioManager.agents()->at(4)->set(0.0, 90.0, 3.5, 1.0);   // Vocals2
-      mAudioManager.agents()->at(5)->set(0.0, 30.0, 8.0, 1.0);   // Guitar2
-      mAudioManager.agents()->at(6)->set(120.0, 30.0, 8.0, 1.0); // Bass2
-      mAudioManager.agents()->at(7)->set(240.0, 30.0, 8.0, 1.0); // Drums2
-      mAudioManager.agents()->at(8)->set(60.0, 30.0, 6.0, 1.0);  // Guitar3
-      mAudioManager.agents()->at(9)->set(180.0, 30.0, 6.0, 1.0); // Guitar4
+      mAudioManager.agents()->at(0)->set(0.0, 90.0, 7.5, 1.0);  // Vocals1
+      mAudioManager.agents()->at(1)->set(0.0, 90.0, 5.0, 1.0);  // Guitar1
+      mAudioManager.agents()->at(2)->set(0.0, -90.0, 5.0, 1.0); // Bass1
+      mAudioManager.agents()->at(3)->set(0.0, -90.0, 1.0, 1.0); // Drums1
+      // mAudioManager.agents()->at(4)->set(0.0, 90.0, 3.5, 1.0);   // Vocals2
+      // mAudioManager.agents()->at(5)->set(0.0, 30.0, 8.0, 1.0);   // Guitar2
+      // mAudioManager.agents()->at(6)->set(120.0, 30.0, 8.0, 1.0); // Bass2
+      // mAudioManager.agents()->at(7)->set(240.0, 30.0, 8.0, 1.0); // Drums2
+      // mAudioManager.agents()->at(8)->set(60.0, 30.0, 6.0, 1.0);  // Guitar3
+      // mAudioManager.agents()->at(9)->set(180.0, 30.0, 6.0, 1.0); // Guitar4
 
       mAudioManager.prepare(audioIO());
       viveInterface.init(parameterServer());
