@@ -24,6 +24,8 @@
 #include "al/sound/al_Ambisonics.hpp"
 #include "al/sound/al_Dbap.hpp"
 #include "al/sphere/al_AlloSphereSpeakerLayout.hpp"
+#include "al_ext/statedistribution/al_CuttleboneDomain.hpp"
+#include "al_ext/statedistribution/al_CuttleboneStateSimulationDomain.hpp"
 
 // Gamma for sample playback
 #include "Gamma/SamplePlayer.h"
@@ -84,8 +86,16 @@ private:
 public:
   void onInit() override {
 
-    this->nav().set(al::Nav(10.f));
-    this->nav().faceToward(al::Vec3d(0, 0, 0));
+    auto cuttleboneDomain = al::CuttleboneStateSimulationDomain<SharedState>::enableCuttlebone(this);
+    if (!cuttleboneDomain) {
+      std::cerr << "ERROR: Could not start Cuttlebone. Quitting." << std::endl;
+      this->quit();
+    }
+
+    if (isPrimary()) {
+      this->nav().set(al::Nav(10.f));
+      this->nav().faceToward(al::Vec3d(0, 0, 0));
+    }
 
     // Load audio files from audio/ directory
     player[0].load("../audio/Vocals1.wav");
@@ -151,8 +161,10 @@ public:
     al::imguiInit();
 
     // Set camera position and orientation
-    nav().pos(al::Vec3d(35, 0.000000, 49));
-    nav().quat(al::Quatd(1.0, 0.000000, 0.325568, 0.000000));
+    if (isPrimary()) {
+      nav().pos(al::Vec3d(35, 0.000000, 49));
+      nav().quat(al::Quatd(1.0, 0.000000, 0.325568, 0.000000));
+    }
 
     std::cout << "3D Sound Spatialization Demo:" << std::endl;
     std::cout << "  1. Click on a sound source to show its control panel" << std::endl;
